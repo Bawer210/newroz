@@ -202,3 +202,23 @@ body.explore #characters { display: none; }
 .keys-msg { min-height: 16px; font-size: 11.5px; color: #ffd98d; }
 #keys-list { gap: 6px; }
 #keys-list .pause-row { padding: 8px 12px; }
+
+/* Kürtçe ad önerici (#93) */
+#name-modal { position: fixed; inset: 0; z-index: 65; display: none; background: rgba(8, 6, 5, 0.78); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 18px; }
+#name-modal.active { display: flex; animation: fadeIn 0.2s ease; }
+.name-card { width: min(460px, 96vw); background: linear-gradient(180deg, rgba(23, 18, 14, 0.97), rgba(12, 9, 7, 0.99)); border: 1px solid rgba(237, 185, 97, 0.55); border-radius: 14px; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); }
+#name-suggester { display: flex; flex-direction: column; gap: 12px; }
+.name-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.name-chip { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(237, 185, 97, 0.28); color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.name-chip:hover { background: rgba(237, 185, 97, 0.14); color: var(--text); }
+.name-chip.active { background: rgba(237, 185, 97, 0.22); border-color: var(--gold); color: #ffe7bd; }
+.name-input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.name-input { flex: 1 1 170px; min-width: 0; background: rgba(8, 6, 5, 0.75); border: 1px solid rgba(237, 185, 97, 0.38); border-radius: 8px; padding: 9px 12px; color: #fff6e9; font-size: 14px; font-weight: 600; outline: none; user-select: text; }
+.name-input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(237, 185, 97, 0.18); }
+.name-random-btn { white-space: nowrap; }
+.name-note { min-height: 44px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(237, 185, 97, 0.22); border-left: 3px solid var(--gold); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: #e8dcc8; }
+.name-note strong { color: #ffe7bd; }
+.name-note-muted { color: var(--muted); font-style: italic; }
+.name-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.name-count { font-size: 11px; color: var(--muted); }
+.name-confirm-btn { padding: 8px 18px; }

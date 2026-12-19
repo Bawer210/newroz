@@ -13,6 +13,7 @@ import { LANDMARKS, landmark } from './story/landmarks';
 import { MISSIONS } from './story/missions';
 import { StoryDirector, type StoryContext } from './story/StoryDirector';
 import { LoadingBar } from './ui/LoadingBar';
+import { NameSuggester } from './ui/NameSuggester';
 import { QUALITY_LABEL, SettingsMenu } from './ui/SettingsMenu';
 import { StoryPanel } from './ui/StoryPanel';
 import { WorldLabels } from './ui/WorldLabels';
@@ -69,8 +70,14 @@ for (const l of LANDMARKS) {
     l.kind === 'yer' || l.kind === 'kapi' ? 650 : 1400,
   );
 }
+const kawaLabel = labels.add(
+  'Demirci Kawa',
+  'kahraman',
+  () => cast.kawa.labelAnchor,
+  () => cast.kawa.root.visible && cast.kawa.alive && cast.kawa.position.y > -1,
+  45,
+);
 for (const [a, name, cls] of [
-  [cast.kawa, 'Demirci Kawa', 'kahraman'],
   [cast.usta, 'Deri Ustası', 'kahraman'],
   [cast.dehak, 'Dehak', 'canavar'],
   [cast.sahmaran, 'Şahmaran', 'muttefik'],
@@ -187,6 +194,7 @@ function setExplore(on: boolean): void {
   }
   $('btn-mode').textContent = on ? '📖 Hikâye' : '🧭 Gezme';
   $('btn-mode').classList.toggle('active', on);
+  syncPlayerLabel();
 }
 
 function closeSplash(): void {
@@ -205,11 +213,46 @@ function toggleQuality(): void {
   settings.cycleQuality();
 }
 
-// --- Duraklatma (Esc) ---
+// --- İsim ve Duraklatma (Esc) ---
 // Duraklatınca Game döngüsü güncellemeyi keser (çizim sürer), sesler askıya alınır.
+const NAME_KEY = 'newroz-isim';
+let playerName = '';
+try {
+  playerName = localStorage.getItem(NAME_KEY)?.trim() ?? '';
+} catch {
+  // yok say
+}
+function syncPlayerLabel(): void {
+  kawaLabel.textContent = explore.active && playerName ? playerName : 'Demirci Kawa';
+}
 let paused = false;
+let nameModalOpen = false;
+const nameSuggester = new NameSuggester($('name-suggester'), {
+  initialValue: playerName,
+  onConfirm: (name) => {
+    playerName = name;
+    try {
+      localStorage.setItem(NAME_KEY, name);
+    } catch {
+      // yok say
+    }
+    syncPlayerLabel();
+    setNameModal(false);
+  },
+});
+function setNameModal(on: boolean): void {
+  if (on === nameModalOpen) return;
+  nameModalOpen = on;
+  if (on) {
+    explore.releaseAll();
+    dragging = false;
+  }
+  $('name-modal').classList.toggle('active', on);
+  if (on) nameSuggester.focus();
+}
 function setPaused(on: boolean): void {
   if (on === paused || (on && splashOpen)) return;
+  if (on && nameModalOpen) setNameModal(false);
   paused = on;
   game.paused = on;
   audio.setPaused(on);
@@ -349,6 +392,11 @@ $('btn-mode').addEventListener('click', () => {
 $('btn-audio').addEventListener('click', toggleAudio);
 $('btn-quality').addEventListener('click', toggleQuality);
 $('btn-pause').addEventListener('click', () => setPaused(true));
+$('btn-names').addEventListener('click', () => setNameModal(true));
+$('btn-name-close').addEventListener('click', () => setNameModal(false));
+$('name-modal').addEventListener('click', (e) => {
+  if (e.target === $('name-modal')) setNameModal(false);
+});
 ($('glb-upload') as HTMLInputElement).addEventListener('change', (e) => {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (!file) return;
@@ -362,6 +410,13 @@ $('btn-pause').addEventListener('click', () => setPaused(true));
 
 // --- Klavye ---
 addEventListener('keydown', (e) => {
+  if (nameModalOpen) {
+    if (e.code === 'Escape' && !e.repeat) {
+      e.preventDefault();
+      setNameModal(false);
+    }
+    return;
+  }
   if (splashOpen) return;
   if (e.code === 'Escape') {
     if (e.repeat) return;
@@ -414,7 +469,7 @@ $('scene').addEventListener('pointerdown', () => (dragging = true));
 $('mission-hud').addEventListener('pointerdown', () => (dragging = true));
 addEventListener('pointerup', () => (dragging = false));
 addEventListener('pointermove', (e) => {
-  if (!dragging || splashOpen || paused) return;
+  if (!dragging || splashOpen || paused || nameModalOpen) return;
   const { sens, invertY } = settings.s;
   const dx = e.movementX * sens;
   const dy = e.movementY * sens * (invertY ? -1 : 1);

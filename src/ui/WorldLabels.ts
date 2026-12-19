@@ -15,12 +15,13 @@ export class WorldLabels {
 
   constructor(private readonly camera: THREE.PerspectiveCamera) {}
 
-  add(text: string, cls: string, pos: () => THREE.Vector3, visible: () => boolean = () => true, maxDist = 400): void {
+  add(text: string, cls: string, pos: () => THREE.Vector3, visible: () => boolean = () => true, maxDist = 400): HTMLDivElement {
     const el = document.createElement('div');
     el.className = `wl ${cls}`;
     el.textContent = text;
     this.layer.appendChild(el);
     this.labels.push({ el, pos, visible, maxDist });
+    return el;
   }
 
   update(): void {
